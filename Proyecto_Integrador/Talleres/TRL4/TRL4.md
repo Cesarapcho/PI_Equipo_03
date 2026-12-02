@@ -36,7 +36,17 @@ Integrar y evaluar los subsistemas mecánico, electrónico y computacional de LI
 
 ## 4. Antecedentes del TRL 3
 
-Las pruebas de concepto realizadas durante el TRL 3 comprenden la calibración de la celda de carga con el módulo HX711 y las pruebas de los piezoeléctricos y del generador AD9833. Estos antecedentes sirven como base para la integración de los componentes en el prototipo físico.
+Durante el TRL 3 se realizaron pruebas de concepto orientadas a comprobar los principios de funcionamiento de los principales componentes electrónicos de LIGURA. Esta etapa permitió evaluar individualmente los elementos responsables de la medición de masa, la generación de señales de excitación y la captación de la respuesta vibroacústica.
+
+Las principales actividades desarrolladas fueron:
+
+- **Celda de carga y módulo HX711:** calibración y evaluación de la respuesta del sistema de pesaje ante diferentes masas de referencia.
+- **Sensores piezoeléctricos:** evaluación de su capacidad para generar vibraciones mecánicas y captar señales vibroacústicas.
+- **Generador de señales AD9833:** comprobación de la generación de señales eléctricas destinadas a la excitación del piezoeléctrico emisor.
+
+Los resultados obtenidos durante esta etapa proporcionaron una base técnica y experimental para el diseño y la integración de los subsistemas del prototipo.
+
+A partir de estos antecedentes, el TRL 4 se orienta a la implementación física de LIGURA, la integración de sus componentes mecánicos, electrónicos y computacionales, y la evaluación de su funcionamiento conjunto en condiciones controladas de laboratorio.
 
 ## 5. Arquitectura del sistema
 
@@ -63,38 +73,61 @@ flowchart TD
 
 ## 6. Integración tecnológica
 
+Durante el TRL 4 se aborda la integración de los subsistemas mecánico, electrónico y computacional de LIGURA, con el propósito de consolidar una arquitectura funcional que permita realizar la evaluación no destructiva de granadillas. Esta etapa comprende la implementación física de los componentes y la coordinación de sus funciones dentro del proceso de evaluación vibroacústica.
+
 ### 6.1. Subsistema mecánico
 
-La estructura mecánica permite sostener la granadilla y posicionar los elementos de excitación y recepción. El diseño incorpora un soporte para el fruto, una celda de carga y un mecanismo de sujeción accionado mediante un servomotor. El posicionamiento busca favorecer el contacto entre los transductores y la superficie del fruto sin recurrir a métodos destructivos.
+El subsistema mecánico fue diseñado para proporcionar estabilidad estructural, facilitar el posicionamiento de la granadilla y favorecer el contacto entre los transductores piezoeléctricos y la superficie del fruto durante el proceso de evaluación.
+
+La estructura incorpora un soporte para la granadilla, una celda de carga destinada a la medición de masa y un mecanismo de sujeción accionado mediante un servomotor. La disposición de estos elementos busca reducir los desplazamientos del fruto durante la excitación y adquisición de señales vibroacústicas, sin comprometer su integridad física.
+
+El diseño mecánico se desarrolló mediante herramientas de modelado asistido por computadora (CAD), permitiendo definir la geometría, distribución y ubicación de los componentes antes de su fabricación y ensamblaje.
 
 ![Modelado CAD](imagenes/fig02_cad.png)
 
-*Figura 2. Modelado tridimensional del prototipo.*
+*Figura 2. Modelado tridimensional de la estructura mecánica del prototipo LIGURA.*
+
+A partir del diseño tridimensional, se realizó la implementación física del prototipo, incorporando los elementos estructurales y los componentes necesarios para el posicionamiento, pesaje y evaluación vibroacústica de la granadilla.
 
 ![Prototipo físico](imagenes/fig03_prototipo.jpeg)
 
-*Figura 3. Prototipo físico de LIGURA.*
+*Figura 3. Implementación física y ensamblaje del prototipo LIGURA.*
+
+El sistema de posicionamiento permite establecer una configuración de contacto entre los transductores piezoeléctricos y la granadilla, favoreciendo la transmisión de la excitación mecánica y la captación de la respuesta vibroacústica del fruto. Esta configuración busca mejorar la estabilidad y repetibilidad del proceso de adquisición de señales.
 
 ![Posicionamiento de la granadilla](imagenes/fig04_posicionamiento.jpeg)
 
-*Figura 4. Configuración de posicionamiento de la granadilla.*
+*Figura 4. Disposición y posicionamiento de la granadilla en el mecanismo de evaluación vibroacústica.*
+
+La implementación del subsistema mecánico constituye un elemento fundamental para la integración tecnológica de LIGURA, al proporcionar las condiciones físicas necesarias para el funcionamiento conjunto de los componentes electrónicos y la adquisición de información del fruto.
 
 ### 6.2. Subsistema electrónico
 
-El diseño electrónico reúne los circuitos de excitación, recepción, pesaje, accionamiento, control y alimentación.
+El subsistema electrónico de LIGURA fue diseñado para integrar los circuitos responsables de la medición de masa, la generación de señales de excitación, la adquisición y el acondicionamiento de la respuesta vibroacústica, así como el control de los actuadores y la alimentación eléctrica del prototipo.
 
-| Componente | Función de diseño |
+La arquitectura electrónica tiene como elemento central el microcontrolador ESP32, encargado de coordinar las operaciones de adquisición de datos, procesamiento de señales, accionamiento del mecanismo de posicionamiento y comunicación inalámbrica con la plataforma digital.
+
+El diseño contempla la integración de diferentes etapas electrónicas que permiten transformar la excitación eléctrica en vibraciones mecánicas, captar la respuesta del fruto y acondicionar la señal obtenida para su posterior procesamiento.
+
+En la siguiente tabla se presentan los principales componentes electrónicos que conforman el sistema y sus respectivas funciones.
+
+| Componente | Función dentro del sistema |
 |---|---|
-| ESP32 | Control, adquisición y comunicación inalámbrica |
-| Celda de carga de 1 kg y HX711 | Medición de masa |
-| AD9833 | Generación de señales de excitación |
-| LM386 | Amplificación de la señal de excitación |
-| Piezoeléctrico emisor | Conversión de la señal eléctrica en vibraciones |
-| Piezoeléctrico receptor | Captación de la respuesta vibroacústica |
-| Circuito de acondicionamiento | Amplificación, filtrado y adecuación de la señal recibida |
-| Servomotor | Accionamiento del mecanismo de sujeción |
-| Pulsador y LEDs | Interacción e indicación visual del estado |
-| Circuito de alimentación | Distribución y protección de la alimentación eléctrica |
+| ESP32 | Gestiona la adquisición de datos, el control de los periféricos y la comunicación inalámbrica con la plataforma digital. |
+| Celda de carga de 1 kg y módulo HX711 | Permiten medir la masa de la granadilla mediante la adquisición y digitalización de la señal generada por la celda de carga. |
+| AD9833 | Genera señales eléctricas de frecuencia controlada para la excitación vibroacústica del fruto. |
+| LM386 | Amplifica la señal eléctrica de excitación suministrada al piezoeléctrico emisor. |
+| Piezoeléctrico emisor | Convierte la señal eléctrica de excitación en vibraciones mecánicas transmitidas a la granadilla. |
+| Piezoeléctrico receptor | Capta la respuesta vibroacústica del fruto y la convierte en una señal eléctrica. |
+| Circuito de acondicionamiento de señales | Amplifica, filtra y adecua la señal recibida para su adquisición mediante el ESP32. |
+| Servomotor | Acciona el mecanismo mecánico encargado del posicionamiento y la sujeción del fruto. |
+| Pulsador | Permite la interacción del usuario con el sistema mediante una entrada de control manual. |
+| Indicadores LED | Proporcionan información visual sobre el estado de funcionamiento y evaluación del prototipo. |
+| Circuito de alimentación | Distribuye las tensiones requeridas por los componentes e incorpora elementos de filtrado y protección eléctrica. |
+
+La integración de estos componentes en una placa de circuito impreso (PCB) permite centralizar las conexiones eléctricas, reducir el cableado externo y facilitar el ensamblaje del subsistema electrónico dentro de la estructura mecánica.
+
+Esta arquitectura constituye la base para la adquisición de información física y vibroacústica de la granadilla, proporcionando los datos necesarios para su posterior procesamiento y clasificación mediante técnicas de aprendizaje automático.
 
 #### 6.2.1. Emisión y recepción vibroacústica
 
