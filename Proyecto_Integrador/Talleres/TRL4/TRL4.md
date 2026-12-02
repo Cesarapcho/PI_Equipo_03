@@ -49,8 +49,8 @@ flowchart TD
  C --> J[Comunicación HTTP por Wi-Fi]
  J --> K[Backend FastAPI]
  K --> L[Dashboard LIGURA]
- K -. Integración prevista .-> M[Modelo Random Forest]
- M -. Clasificación prevista .-> L
+ K -. Integración .-> M[Modelo Random Forest]
+ M -. Clasificación .-> L
  C --> N[Indicadores LED]
 ```
 
