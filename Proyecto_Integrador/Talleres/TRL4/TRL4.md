@@ -227,91 +227,159 @@ La validación con mediciones experimentales permitirá determinar la capacidad 
 
 ### 6.5. Plataforma digital
 
-La plataforma digital LIGURA utiliza una interfaz React y un backend FastAPI. La arquitectura contempla comunicación HTTP mediante Wi-Fi, con recepción de mediciones en el endpoint `/api/measurements`.
+La plataforma digital de LIGURA fue desarrollada con el propósito de facilitar la recepción, visualización y registro de la información obtenida durante el proceso de evaluación de granadillas.
 
-La pantalla de conexión permite configurar la dirección IP local, el puerto HTTP y el identificador del dispositivo. La captura disponible muestra la interfaz de configuración y un aviso de indisponibilidad de la API local.
+Su arquitectura está conformada por una interfaz de usuario desarrollada en React y un backend implementado mediante FastAPI. La comunicación entre el prototipo físico y la plataforma digital contempla el protocolo HTTP sobre una red Wi-Fi, utilizando el endpoint `/api/measurements` para la recepción de las mediciones.
+
+#### 6.5.1. Configuración de la conexión
+
+La interfaz de conexión permite configurar los parámetros necesarios para establecer la comunicación entre el dispositivo electrónico y la plataforma digital, incluyendo la dirección IP local, el puerto HTTP y el identificador del dispositivo.
+
+Asimismo, incorpora indicadores y mensajes relacionados con la disponibilidad del servicio de comunicación.
 
 ![Configuración de conexión](imagenes/fig09a_conexion.png)
 
-*Figura 9a. Interfaz de configuración de la conexión del dispositivo.*
+*Figura 9a. Interfaz de configuración de la comunicación entre el dispositivo y la plataforma digital LIGURA.*
 
-El panel de control presenta la masa actual, la frecuencia dominante, el estado de aptitud, las tendencias de las mediciones y el historial de registros. 
+#### 6.5.2. Panel de control
+
+El panel de control o dashboard permite centralizar la información correspondiente a las evaluaciones realizadas. Entre sus principales funcionalidades se encuentran:
+
+- Visualización de la masa de la granadilla.
+- Visualización de la frecuencia dominante.
+- Presentación del estado de clasificación: APTA o NO APTA.
+- Representación gráfica de las tendencias de las mediciones.
+- Visualización del historial de evaluaciones.
+- Seguimiento del estado de funcionamiento del sistema.
+
 ![Dashboard LIGURA](imagenes/fig09b_dashboard.png)
 
-*Figura 9b. Panel de control de LIGURA.*
+*Figura 9b. Panel de control para la visualización y seguimiento de las evaluaciones de granadillas.*
 
-La captura muestra una masa de 109.2 g, una frecuencia de 41.7 Hz y el estado APTA. 
+En la evaluación mostrada en la Figura 9b, la interfaz presenta una masa de 109.2 g, una frecuencia dominante de 41.7 Hz y un estado de clasificación APTA.
+
+La implementación de esta plataforma constituye el componente de interacción entre el usuario y el sistema de evaluación, facilitando la interpretación y el seguimiento de los resultados. La captura corresponde al modo de demostración de la plataforma.
 
 ## 7. Metodología de funcionamiento
 
-La secuencia funcional prevista para el sistema integrado es la siguiente:
+La metodología de funcionamiento de LIGURA comprende una secuencia de operaciones mecánicas, electrónicas y computacionales orientadas a la evaluación no destructiva de granadillas mediante el análisis de su respuesta vibroacústica.
 
-1. Colocar la granadilla sobre el soporte.
-2. Detectar el fruto y registrar su masa mediante la celda de carga.
-3. Accionar el mecanismo de sujeción para posicionar los transductores.
-4. Generar la excitación mediante el AD9833 y el piezoeléctrico emisor.
-5. Captar y acondicionar la respuesta mediante el piezoeléctrico receptor.
-6. Adquirir la señal y obtener las características vibroacústicas.
-7. Procesar las características mediante el modelo de clasificación, una vez integrado.
-8. Visualizar y registrar los resultados en la plataforma digital e indicar el estado mediante los LEDs.
-9. Liberar el fruto al finalizar el ciclo.
+La secuencia funcional del sistema se describe a continuación:
+
+1. **Colocación del fruto:** se posiciona la granadilla sobre el soporte mecánico del prototipo.
+
+2. **Detección y medición de masa:** la celda de carga, en conjunto con el módulo HX711, permite detectar la presencia del fruto y registrar su masa.
+
+3. **Posicionamiento mecánico:** el servomotor acciona el mecanismo de sujeción para establecer el contacto entre los transductores piezoeléctricos y la superficie de la granadilla.
+
+4. **Generación de la excitación vibroacústica:** el módulo AD9833 genera una señal eléctrica que es amplificada y suministrada al piezoeléctrico emisor, produciendo vibraciones mecánicas en el fruto.
+
+5. **Recepción y acondicionamiento de la señal:** el piezoeléctrico receptor capta la respuesta vibroacústica de la granadilla y la convierte en una señal eléctrica, que posteriormente es acondicionada para su adquisición.
+
+6. **Adquisición y procesamiento de datos:** el ESP32 adquiere la señal acondicionada para obtener las características físicas y vibroacústicas consideradas en el proceso de evaluación.
+
+7. **Clasificación del fruto:** el modelo de aprendizaje automático constituye la etapa computacional destinada a determinar la categoría de aptitud de la granadilla, cuya integración con el sistema físico debe verificarse.
+
+8. **Visualización de resultados:** la plataforma digital presenta los parámetros de evaluación y el estado de clasificación. Los indicadores LED proporcionan información visual sobre el estado del proceso.
+
+9. **Liberación del fruto:** una vez finalizado el ciclo de evaluación, el mecanismo de sujeción retorna a su posición inicial, permitiendo retirar la granadilla.
+
+Esta secuencia describe la arquitectura funcional propuesta para coordinar los diferentes subsistemas que conforman LIGURA.
 
 ## 8. Validación en laboratorio
 
+La evaluación en laboratorio tiene como finalidad comprobar el funcionamiento de los componentes críticos de LIGURA y verificar su capacidad de integración dentro de una misma arquitectura tecnológica.
+
+Esta etapa comprende la evaluación del montaje físico, el posicionamiento del fruto, la adquisición de información, el procesamiento computacional y la visualización de los resultados.
+
 ### 8.1. Demostración del prototipo
 
-La evidencia fotográfica muestra el prototipo físico con una granadilla posicionada en el mecanismo de sujeción, la plataforma digital abierta y el LED verde encendido. En la pantalla se observan una masa de 108 g, una frecuencia de 41.7 Hz y el estado APTA.
+Se realizó una demostración funcional del prototipo LIGURA en condiciones de laboratorio, considerando la disposición de los componentes mecánicos y electrónicos y la visualización de información mediante la plataforma digital.
+
+La evidencia fotográfica muestra una granadilla posicionada en el mecanismo de sujeción, el indicador LED verde encendido y la interfaz digital del sistema.
 
 ![Demostración del funcionamiento](imagenes/fig10_funcionamiento.jpg)
 
-*Figura 10. Demostración del funcionamiento del prototipo LIGURA junto a la plataforma digital.*
+*Figura 10. Demostración del prototipo físico LIGURA y su plataforma digital en condiciones de laboratorio.*
 
+Durante la demostración, la plataforma digital presenta los siguientes valores:
 
+| Parámetro | Valor visualizado |
+|---|---:|
+| Masa | 108 g |
+| Frecuencia dominante | 41.7 Hz |
+| Estado de clasificación | APTA |
+| Indicador luminoso | LED verde |
+
+La evidencia permite documentar la implementación física del prototipo y la visualización de información mediante la plataforma digital.
+
+La correspondencia entre los valores visualizados y las señales adquiridas directamente por el prototipo debe sustentarse mediante los registros de las mediciones.
 
 ### 8.2. Criterios de evaluación
 
+Para evaluar el funcionamiento de los subsistemas de LIGURA, se establecieron los siguientes criterios técnicos:
+
 | Subsistema | Criterio de evaluación |
 |---|---|
-| Mecánico | Posicionamiento estable y contacto reproducible sin daño visible |
-| Pesaje | Retorno a cero y error dentro de una tolerancia establecida |
-| Vibroacústico | Adquisición de señales identificables y sin saturación relevante |
-| Control | Accionamiento e indicación de estado según la secuencia programada |
-| Comunicación | Correspondencia entre los datos enviados por el ESP32 y los recibidos por la API |
-| Machine Learning | Ejecución del modelo y evaluación con datos etiquetados independientes |
-| Plataforma digital | Visualización y registro de las evaluaciones |
+| Mecánico | Estabilidad del fruto, posicionamiento reproducible y ausencia de daños visibles durante la evaluación. |
+| Medición de masa | Capacidad de medición, retorno al valor de referencia y error dentro de la tolerancia establecida. |
+| Vibroacústico | Generación y adquisición de señales identificables, con niveles adecuados de amplitud y sin saturación significativa. |
+| Control electrónico | Coordinación del accionamiento mecánico, adquisición de datos e indicadores de funcionamiento. |
+| Comunicación | Correspondencia entre los datos transmitidos por el ESP32 y los recibidos por la plataforma digital. |
+| Machine Learning | Capacidad de procesamiento y clasificación mediante la evaluación de métricas de desempeño. |
+| Plataforma digital | Recepción, visualización y registro de la información correspondiente a las evaluaciones. |
+
+Estos criterios permiten establecer una base técnica para evaluar el desempeño individual e integrado de los componentes del prototipo.
 
 ## 9. Resultados y evidencias
 
-| Ensayo o componente | Resultado documentado | Alcance |
+Como resultado de las actividades desarrolladas durante el TRL 4, se documentaron los avances correspondientes a la implementación física, electrónica y computacional de LIGURA.
+
+En la siguiente tabla se presentan los principales resultados y sus respectivas evidencias.
+
+| Subsistema o actividad | Resultado documentado | Evidencia |
 |---|---|---|
-| Diseño mecánico | Modelado y montaje físico | Figuras 2–4 |
-| Diseño electrónico | Esquemáticos y PCB física | Figuras 5a–7 |
-| Machine Learning | Exactitud de 74.67 % | figura 8 |
-| Plataforma digital | Visualización de indicadores y tendencias | figuras 9a–9b |
-| Posicionamiento e indicador | Fruto colocado y LED verde encendido | Evidencia fotográfica, figura 10 |
-| Demostración conjunta | Dashboard con 108 g, 41.7 Hz y APTA | Valores visualizados |
+| Diseño mecánico | Modelado tridimensional, fabricación y ensamblaje de la estructura. | Figuras 2–4 |
+| Diseño electrónico | Desarrollo de los esquemáticos electrónicos y fabricación de la PCB. | Figuras 5a–7 |
+| Machine Learning | Exactitud del 75.33 % en la clasificación binaria de los datos sintéticos evaluados. | Figura 8 |
+| Plataforma digital | Implementación de las interfaces de conexión, visualización de parámetros e historial de evaluaciones. | Figuras 9a–9b |
+| Posicionamiento del fruto | Implementación del mecanismo de soporte y sujeción de la granadilla. | Figura 10 |
+| Indicadores de funcionamiento | Visualización del indicador LED verde durante la demostración. | Figura 10 |
+| Demostración conjunta | Visualización de una masa de 108 g, frecuencia dominante de 41.7 Hz y estado APTA. | Figura 10 |
 
-
+Los resultados obtenidos evidencian avances en la implementación de los componentes críticos del sistema y en la integración de sus funcionalidades.
 
 ## 10. Cumplimiento del TRL 4
 
-| Criterio | Evidencia disponible | Estado |
-|---|---|---|
-| Implementación de componentes críticos | Prototipo, esquemáticos y PCB | Documentado |
-| Integración mecánica y electrónica | Montaje físico con fruto e indicador | Evidencia parcial |
-| Funcionamiento de la plataforma digital | Panel de control | Demostrado en simulación |
-| Funcionamiento computacional del clasificador | Entrenamiento y prueba sintética | Demostrado |
-| Validación conjunta en laboratorio | Fotografía de demostración | Evidencia completa |
-| Clasificación experimental y comunicación extremo a extremo | Con registros verificables | Acreditado |
+De acuerdo con los criterios de madurez tecnológica correspondientes al TRL 4, la evaluación de LIGURA se orienta a determinar el grado de implementación, integración y validación de sus componentes críticos en condiciones controladas de laboratorio.
 
-Las evidencias respaldan el avance hacia el TRL 4 mediante la implementación física y las pruebas funcionales disponibles.
+| Criterio de evaluación | Evidencia disponible | Estado |
+|---|---|---|
+| Implementación de los componentes críticos | Prototipo físico, esquemáticos electrónicos y PCB. | Documentado |
+| Integración mecánica y electrónica | Ensamblaje del prototipo y posicionamiento del fruto. | Evidencia funcional |
+| Implementación de la plataforma digital | Interfaces de conexión, panel de control e historial. | Demostrado en modo de prueba |
+| Funcionamiento computacional del clasificador | Entrenamiento, matriz de confusión y métricas de desempeño sobre datos sintéticos. | Demostrado |
+| Demostración conjunta en laboratorio | Evidencia fotográfica del prototipo y la plataforma digital. | Documentado |
+| Comunicación extremo a extremo | Correspondencia entre las mediciones físicas y los registros digitales. | Pendiente de verificación documental |
+| Validación experimental de la clasificación | Evaluación del modelo mediante mediciones de granadillas reales y etiquetas independientes. | Pendiente de acreditación |
+
+Las evidencias recopiladas respaldan el avance tecnológico de LIGURA hacia el TRL 4, al documentar la implementación de sus componentes críticos y las pruebas funcionales desarrolladas en laboratorio.
+
+La acreditación integral de este nivel de madurez requiere complementar las evidencias disponibles con registros verificables del funcionamiento conjunto de los subsistemas y de la clasificación experimental.
 
 ## 11. Conclusiones
 
-- Se desarrolló el prototipo físico de LIGURA, integrando elementos mecánicos y electrónicos para el posicionamiento y la evaluación vibroacústica de granadillas.
-- Se implementó una plataforma digital para visualizar la masa, frecuencia y estado de aptitud, con un modo de demostración funcional.
-- Se desarrolló un modelo Random Forest que obtuvo una exactitud de 74.67 % sobre datos reales.
-- La demostración fotográfica evidencia el montaje del prototipo con el fruto, el indicador luminoso y la interfaz digital.
+- Se desarrolló e implementó la estructura mecánica de LIGURA, incorporando los elementos necesarios para el soporte, posicionamiento y evaluación no destructiva de granadillas.
+
+- Se diseñó e implementó el subsistema electrónico, integrando los circuitos destinados a la medición de masa, generación de excitación, recepción vibroacústica y control del prototipo.
+
+- Se desarrolló un modelo de aprendizaje automático basado en Random Forest, cuya evaluación binaria con datos sintéticos alcanzó una exactitud del 75.33 %, permitiendo comprobar el funcionamiento del proceso computacional de clasificación.
+
+- Se implementó una plataforma digital que permite visualizar los parámetros de evaluación, representar tendencias y consultar el historial de registros mediante una interfaz centralizada.
+
+- La demostración del prototipo en condiciones de laboratorio permitió documentar la implementación física de los componentes, el posicionamiento de la granadilla y la visualización de información mediante la plataforma digital.
+
+- Los resultados obtenidos constituyen una base tecnológica para sustentar el avance hacia el TRL 4 y continuar con la validación experimental, la optimización del sistema y su posterior evaluación en entornos relevantes.
 
 ## 12. Referencias
 
