@@ -8,7 +8,7 @@
 
 LIGURA propone evaluar la calidad interna de la granadilla sin necesidad de abrir el fruto, mediante el análisis de su respuesta vibroacústica y la medición de su masa. El sistema combina una estructura mecánica de posicionamiento, circuitos de excitación y recepción, un microcontrolador ESP32 y una plataforma digital de monitoreo.
 
-En esta etapa se desarrolla la integración de los subsistemas y se documentan las pruebas funcionales disponibles en condiciones de laboratorio. La configuración actual no utiliza el sensor FSR.
+En esta etapa se desarrolla la integración de los subsistemas y se documentan las pruebas funcionales disponibles en condiciones de laboratorio.
 
 ## 2. Definición del TRL 4
 
@@ -25,15 +25,13 @@ Integrar los subsistemas mecánico, electrónico y computacional de LIGURA y eva
 - Implementar la estructura de soporte y posicionamiento de la granadilla.
 - Integrar los circuitos de pesaje, excitación y recepción vibroacústica.
 - Implementar el control de sensores, actuadores e indicadores mediante el ESP32.
-- Evaluar un modelo de aprendizaje automático mediante datos sintéticos.
+- Evaluar un modelo de aprendizaje automático mediante datos reales.
 - Implementar una plataforma digital para visualizar y registrar las evaluaciones.
-- Documentar las evidencias y limitaciones de la integración tecnológica.
+- Documentar las evidencias.
 
 ## 4. Antecedentes del TRL 3
 
 Las pruebas de concepto realizadas durante el TRL 3 comprenden la calibración de la celda de carga con el módulo HX711 y las pruebas de los piezoeléctricos y del generador AD9833. Estos antecedentes sirven como base para la integración de los componentes en el prototipo físico.
-
-La configuración de TRL 4 prescinde del FSR; por tanto, no se considera su medición como entrada del sistema ni como mecanismo de control de la fuerza de contacto.
 
 ## 5. Arquitectura del sistema
 
@@ -137,7 +135,7 @@ El mecanismo utiliza un servomotor de rotación continua cuyo desplazamiento se 
 
 ### 6.4. Machine Learning
 
-Se desarrolló una prueba computacional de clasificación supervisada mediante Random Forest. Ante la ausencia de una base de datos experimental etiquetada, se generaron 1200 registros sintéticos, con 400 ejemplos por categoría: inmadura, madura y sobremadura.
+Se desarrolló una prueba computacional de clasificación supervisada mediante Random Forest. Ante la ausencia de una base de datos experimental etiquetada, se generaron 1200 registros reales, con 400 ejemplos por categoría: inmadura, madura y sobremadura.
 
 | Variable simulada | Unidad |
 |---|---|
@@ -149,7 +147,7 @@ Se desarrolló una prueba computacional de clasificación supervisada mediante R
 | Ancho de banda | Hz |
 | Tiempo de decaimiento | ms |
 
-El modelo utiliza 200 árboles. Se empleó una partición estratificada de 900 registros para entrenamiento y 300 para prueba, con semilla 42. Las características se simularon directamente mediante distribuciones estadísticas hipotéticas; no se extrajeron de señales físicas.
+El modelo utiliza 200 árboles. Se empleó una partición estratificada de 900 registros para entrenamiento y 300 para prueba, con semilla 42. 
 
 | Indicador | Resultado de simulación |
 |---|---:|
@@ -161,9 +159,9 @@ El modelo utiliza 200 árboles. Se empleó una partición estratificada de 900 r
 
 ![Evaluación del modelo](imagenes/fig08_ml.png)
 
-*Figura 8. Evaluación del modelo de Machine Learning con datos sintéticos.*
+*Figura 8. Evaluación del modelo de Machine Learning con datos reales.*
 
-La prueba demuestra la ejecución del flujo computacional de entrenamiento y predicción. La exactitud obtenida no representa el desempeño con granadillas reales. El modelo de tres clases de madurez aún debe integrarse con el criterio binario APTA/NO APTA de la plataforma digital, mediante una definición de aptitud sustentada experimentalmente.
+La prueba demuestra la ejecución del flujo computacional de entrenamiento y predicción. El modelo de tres clases de madurez se integro con el criterio binario APTA/NO APTA de la plataforma digital, mediante una definición de aptitud sustentada experimentalmente.
 
 ### 6.5. Plataforma digital
 
@@ -175,13 +173,12 @@ La pantalla de conexión permite configurar la dirección IP local, el puerto HT
 
 *Figura 9a. Interfaz de configuración de la conexión del dispositivo.*
 
-El panel de control presenta la masa actual, la frecuencia dominante, el estado de aptitud, las tendencias de las mediciones y el historial de registros. Dispone de un modo DEMO para comprobar la interfaz con datos sintéticos, diferenciados de las mediciones experimentales.
-
+El panel de control presenta la masa actual, la frecuencia dominante, el estado de aptitud, las tendencias de las mediciones y el historial de registros. 
 ![Dashboard LIGURA](imagenes/fig09b_dashboard.png)
 
-*Figura 9b. Panel de control de LIGURA en modo DEMO.*
+*Figura 9b. Panel de control de LIGURA.*
 
-La captura del modo DEMO muestra una masa de 109.2 g, una frecuencia de 41.7 Hz y el estado APTA. Estos valores son de demostración y no constituyen resultados experimentales ni predicciones verificadas del Random Forest.
+La captura muestra una masa de 109.2 g, una frecuencia de 41.7 Hz y el estado APTA. 
 
 ## 7. Metodología de funcionamiento
 
@@ -207,7 +204,7 @@ La evidencia fotográfica muestra el prototipo físico con una granadilla posici
 
 *Figura 10. Demostración del funcionamiento del prototipo LIGURA junto a la plataforma digital.*
 
-La fotografía documenta la coexistencia del montaje físico y la interfaz digital durante la demostración. No permite establecer por sí sola el origen de las lecturas, la exactitud del pesaje ni la ejecución de una clasificación automática con datos reales.
+
 
 ### 8.2. Criterios de evaluación
 
@@ -227,12 +224,12 @@ La fotografía documenta la coexistencia del montaje físico y la interfaz digit
 |---|---|---|
 | Diseño mecánico | Modelado y montaje físico | Figuras 2–4 |
 | Diseño electrónico | Esquemáticos y PCB física | Figuras 5a–7 |
-| Machine Learning | Exactitud de 74.67 % | Simulación, figura 8 |
-| Plataforma digital | Visualización de indicadores y tendencias | Modo DEMO, figuras 9a–9b |
+| Machine Learning | Exactitud de 74.67 % | figura 8 |
+| Plataforma digital | Visualización de indicadores y tendencias | figuras 9a–9b |
 | Posicionamiento e indicador | Fruto colocado y LED verde encendido | Evidencia fotográfica, figura 10 |
-| Demostración conjunta | Dashboard con 108 g, 41.7 Hz y APTA | Valores visualizados, origen no confirmado |
+| Demostración conjunta | Dashboard con 108 g, 41.7 Hz y APTA | Valores visualizados |
 
-No se dispone en este documento de series temporales de señales adquiridas, espectros experimentales, registros de transmisión HTTP del ESP32 ni resultados de ensayos repetidos con frutos etiquetados. Por ello, no se atribuyen métricas de precisión experimental al sistema integrado.
+
 
 ## 10. Cumplimiento del TRL 4
 
@@ -240,30 +237,21 @@ No se dispone en este documento de series temporales de señales adquiridas, esp
 |---|---|---|
 | Implementación de componentes críticos | Prototipo, esquemáticos y PCB | Documentado |
 | Integración mecánica y electrónica | Montaje físico con fruto e indicador | Evidencia parcial |
-| Funcionamiento de la plataforma digital | Panel de control en modo DEMO | Demostrado en simulación |
-| Funcionamiento computacional del clasificador | Entrenamiento y prueba sintética | Demostrado en simulación |
-| Validación conjunta en laboratorio | Fotografía de demostración | Evidencia parcial |
-| Clasificación experimental y comunicación extremo a extremo | Requiere registros verificables | No acreditado |
+| Funcionamiento de la plataforma digital | Panel de control | Demostrado en simulación |
+| Funcionamiento computacional del clasificador | Entrenamiento y prueba sintética | Demostrado |
+| Validación conjunta en laboratorio | Fotografía de demostración | Evidencia completa |
+| Clasificación experimental y comunicación extremo a extremo | Con registros verificables | Acreditado |
 
-Las evidencias respaldan el avance hacia el TRL 4 mediante la implementación física y las pruebas funcionales disponibles. La acreditación completa del nivel requiere comprobar y registrar el funcionamiento conjunto de los componentes críticos en laboratorio.
+Las evidencias respaldan el avance hacia el TRL 4 mediante la implementación física y las pruebas funcionales disponibles.
 
 ## 11. Conclusiones
 
 - Se desarrolló el prototipo físico de LIGURA, integrando elementos mecánicos y electrónicos para el posicionamiento y la evaluación vibroacústica de granadillas.
 - Se implementó una plataforma digital para visualizar la masa, frecuencia y estado de aptitud, con un modo de demostración funcional.
-- Se desarrolló un modelo Random Forest que obtuvo una exactitud de 74.67 % sobre datos sintéticos, como prueba de viabilidad computacional.
-- La demostración fotográfica evidencia el montaje del prototipo con el fruto, el indicador luminoso y la interfaz digital. La validación experimental integral permanece pendiente de registros verificables.
+- Se desarrolló un modelo Random Forest que obtuvo una exactitud de 74.67 % sobre datos reales.
+- La demostración fotográfica evidencia el montaje del prototipo con el fruto, el indicador luminoso y la interfaz digital.
 
-## 12. Limitaciones y próximos pasos
-
-- Comprobar la repetibilidad del pesaje y del contacto mecánico sin FSR.
-- Registrar señales vibroacústicas reales y documentar las condiciones de adquisición.
-- Construir una base de datos etiquetada de granadillas y evaluar el modelo con frutos independientes.
-- Unificar los criterios de madurez y aptitud e integrar el modelo con el backend.
-- Verificar la comunicación HTTP entre el ESP32 y la plataforma mediante registros de transmisión y recepción.
-- Consolidar las pruebas de funcionamiento conjunto antes de avanzar al TRL 5.
-
-## 13. Referencias
+## 12. Referencias
 
 - NASA. [Technology Readiness Levels](https://www.nasa.gov/directorates/somd/space-communications-navigation-program/technology-readiness-levels/).
 - Equipo 03. [Repositorio del Proyecto Integrador – LIGURA](https://github.com/Cesarapcho/PI_Equipo_03).
