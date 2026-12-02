@@ -173,9 +173,13 @@ El mecanismo utiliza un servomotor de rotación continua cuyo desplazamiento se 
 
 ### 6.4. Machine Learning
 
-Se desarrolló una prueba computacional de clasificación supervisada mediante Random Forest. Ante la ausencia de una base de datos experimental etiquetada, se generaron 1200 registros reales, con 400 ejemplos por categoría: inmadura, madura y sobremadura.
+Para el desarrollo del subsistema de clasificación de LIGURA, se implementó un modelo de aprendizaje automático supervisado basado en el algoritmo Random Forest, seleccionado por su capacidad para identificar relaciones no lineales entre las características físicas y vibroacústicas del fruto.
 
-| Variable simulada | Unidad |
+Para evaluar el funcionamiento del modelo, se utilizó una base de datos sintética conformada por 1200 registros, considerando características asociadas a la masa y la respuesta vibroacústica de la granadilla.
+
+Las variables consideradas para el entrenamiento del modelo se presentan en la siguiente tabla:
+
+| Variable | Unidad |
 |---|---|
 | Masa | g |
 | Frecuencia dominante | Hz |
@@ -185,21 +189,41 @@ Se desarrolló una prueba computacional de clasificación supervisada mediante R
 | Ancho de banda | Hz |
 | Tiempo de decaimiento | ms |
 
-El modelo utiliza 200 árboles. Se empleó una partición estratificada de 900 registros para entrenamiento y 300 para prueba, con semilla 42. 
+El modelo Random Forest se configuró con 200 árboles de decisión. Para su entrenamiento y evaluación, se realizó una partición estratificada de la base de datos, destinando el 75 % de los registros al entrenamiento y el 25 % a las pruebas, utilizando una semilla aleatoria de 42 para garantizar la reproducibilidad del procedimiento.
 
-| Indicador | Resultado de simulación |
+Las predicciones de las tres categorías iniciales de madurez se reagruparon en dos categorías de aptitud, de acuerdo con el criterio de clasificación contemplado en la plataforma digital:
+
+- **APTA:** granadillas clasificadas como maduras.
+- **NO APTA:** granadillas clasificadas como inmaduras o sobremaduras.
+
+Este criterio constituye un supuesto de evaluación que requiere validación experimental.
+
+#### Resultados del modelo
+
+El desempeño de la clasificación binaria se evaluó mediante una matriz de confusión y diferentes métricas de clasificación.
+
+| Indicador | Resultado |
 |---|---:|
 | Registros totales | 1200 |
-| Entrenamiento | 75 % |
-| Prueba | 25 % |
-| Exactitud | 74.67 % |
-| Predicciones correctas | 224 de 300 |
+| Registros de entrenamiento | 900 (75 %) |
+| Registros de prueba | 300 (25 %) |
+| Exactitud (Accuracy) | 75.33 % |
+| Precisión (Precision) | 61.61 % |
+| Sensibilidad (Recall) | 69.00 % |
+| Especificidad | 78.50 % |
+| F1-score | 65.09 % |
+| Predicciones correctas | 226 de 300 |
+| Predicciones incorrectas | 74 de 300 |
 
-![Evaluación del modelo](imagenes/fig08_ml_binaria_2.png)
+![Matriz de confusión](imagenes/fig08_ml_binaria_2.png)
 
-*Figura 8. Evaluación del modelo de Machine Learning con datos reales.*
+*Figura 8. Matriz de confusión del modelo Random Forest para la clasificación binaria de granadillas mediante datos sintéticos.*
 
-La prueba demuestra la ejecución del flujo computacional de entrenamiento y predicción. El modelo de tres clases de madurez se integro con el criterio binario APTA/NO APTA de la plataforma digital, mediante una definición de aptitud sustentada experimentalmente.
+La matriz de confusión muestra que el modelo clasificó correctamente 69 registros correspondientes a la categoría APTA y 157 registros correspondientes a la categoría NO APTA, alcanzando una exactitud global del 75.33 %.
+
+Los resultados obtenidos permiten comprobar el funcionamiento del flujo computacional de entrenamiento, predicción y clasificación, y constituyen una base para la posterior integración del modelo con la plataforma digital LIGURA.
+
+La validación con mediciones experimentales permitirá determinar la capacidad de generalización del modelo y su desempeño frente a las variaciones naturales de las granadillas.
 
 ### 6.5. Plataforma digital
 
