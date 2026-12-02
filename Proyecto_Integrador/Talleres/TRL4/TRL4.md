@@ -8,7 +8,7 @@
 
 LIGURA propone evaluar la calidad interna de la granadilla sin necesidad de abrir el fruto, mediante el análisis de su respuesta vibroacústica y la medición de su masa. El sistema combina una estructura mecánica de posicionamiento, circuitos de excitación y recepción, un microcontrolador ESP32 y una plataforma digital de monitoreo.
 
-En esta etapa se desarrolla la integración de los subsistemas y se documentan las pruebas funcionales disponibles en condiciones de laboratorio.
+En esta etapa se integraron los subsistemas mecánico, electrónico y computacional, y se realizaron pruebas funcionales del prototipo en condiciones de laboratorio. El sistema adquiere las mediciones, clasifica el fruto mediante aprendizaje automático y presenta los resultados en una plataforma digital.
 
 ## 2. Definición del TRL 4
 
@@ -64,12 +64,13 @@ flowchart TD
  C --> J[Comunicación HTTP por Wi-Fi]
  J --> K[Backend FastAPI]
  K --> L[Dashboard LIGURA]
- K -. Integración .-> M[Modelo Random Forest]
- M -. Clasificación .-> L
+ K --> M[Modelo Random Forest]
+ M --> K
+ K -->|Resultado de clasificación| C
  C --> N[Indicadores LED]
 ```
 
-*Figura 1. Arquitectura funcional del sistema. Las líneas discontinuas indican la integración prevista del modelo de clasificación.*
+*Figura 1. Arquitectura funcional integrada de LIGURA: adquisición, comunicación, clasificación y visualización de resultados.*
 
 ## 6. Integración tecnológica
 
@@ -167,15 +168,26 @@ La placa de circuito impreso reúne los circuitos electrónicos y facilita el mo
 
 ### 6.3. Firmware
 
-El firmware del ESP32 se orienta a la lectura de la celda de carga, el accionamiento del servomotor, el control de los indicadores LED, la generación de la excitación y la adquisición de la respuesta vibroacústica. La arquitectura contempla el envío de los resultados a la plataforma digital mediante HTTP sobre Wi-Fi.
+El firmware del ESP32 coordina las operaciones de adquisición de datos, accionamiento mecánico, excitación y recepción vibroacústica, comunicación inalámbrica e indicación del resultado de clasificación.
 
-El mecanismo utiliza un servomotor de rotación continua cuyo desplazamiento se controla por tiempo y sentido de giro. Sin el FSR, el control temporal no equivale a una medición directa de la fuerza aplicada al fruto. La repetibilidad y seguridad del contacto requieren comprobación experimental.
+Las funcionalidades implementadas comprenden:
+
+- Inicio del ciclo de evaluación mediante el pulsador.
+- Medición de masa a través de la celda de carga y el módulo HX711.
+- Accionamiento del servomotor de rotación continua (360°) para posicionar y liberar la granadilla.
+- Generación de la señal de excitación mediante el AD9833 y amplificación mediante el LM386.
+- Adquisición y procesamiento de la señal del piezoeléctrico receptor.
+- Transmisión de las mediciones al backend FastAPI mediante HTTP sobre Wi-Fi.
+- Indicación de la clasificación mediante LED verde (APTA) o LED rojo (NO APTA).
+- Liberación automática del fruto y reinicio del ciclo para una nueva evaluación.
+
+El mecanismo utiliza control temporal y sentido de giro del servomotor. La configuración actual no incorpora el FSR, por lo que este control no representa una medición directa de la fuerza aplicada al fruto.
 
 ### 6.4. Machine Learning
 
 Para el desarrollo del subsistema de clasificación de LIGURA, se implementó un modelo de aprendizaje automático supervisado basado en el algoritmo Random Forest, seleccionado por su capacidad para identificar relaciones no lineales entre las características físicas y vibroacústicas del fruto.
 
-Para evaluar el funcionamiento del modelo, se utilizó una base de datos sintética conformada por 1200 registros, considerando características asociadas a la masa y la respuesta vibroacústica de la granadilla.
+Se utilizó una base de datos conformada por 100 registros reales de granadillas, considerando características asociadas a su masa y respuesta vibroacústica. Se realizaron tres mediciones por fruto para evaluar la repetibilidad del sistema.
 
 Las variables consideradas para el entrenamiento del modelo se presentan en la siguiente tabla:
 
@@ -189,47 +201,64 @@ Las variables consideradas para el entrenamiento del modelo se presentan en la s
 | Ancho de banda | Hz |
 | Tiempo de decaimiento | ms |
 
-El modelo Random Forest se configuró con 200 árboles de decisión. Para su entrenamiento y evaluación, se realizó una partición estratificada de la base de datos, destinando el 75 % de los registros al entrenamiento y el 25 % a las pruebas, utilizando una semilla aleatoria de 42 para garantizar la reproducibilidad del procedimiento.
+El modelo Random Forest se configuró con 200 árboles de decisión. La distribución del conjunto de datos fue de 75 registros para entrenamiento (75 %) y 25 para prueba (25 %). La configuración documentada considera una partición estratificada y una semilla aleatoria de 42. Las repeticiones de un mismo fruto deben mantenerse en una sola partición para evitar fuga de información; falta documentar cómo se consolidaron las tres mediciones por fruto y verificar la separación efectiva de las muestras.
 
 Las predicciones de las tres categorías iniciales de madurez se reagruparon en dos categorías de aptitud, de acuerdo con el criterio de clasificación contemplado en la plataforma digital:
 
 - **APTA:** granadillas clasificadas como maduras.
 - **NO APTA:** granadillas clasificadas como inmaduras o sobremaduras.
 
-Este criterio constituye un supuesto de evaluación que requiere validación experimental.
+#### Criterios fisicoquímicos de referencia
 
-#### Resultados del modelo
+Se emplearon mediciones de pH y sólidos solubles totales, expresados en grados Brix (°Bx), como parámetros fisicoquímicos de referencia para establecer las etiquetas de las granadillas. La medición de estos parámetros corresponde al procedimiento de referencia, no al ciclo no destructivo del prototipo ni a las variables de entrada del modelo.
 
-El desempeño de la clasificación binaria se evaluó mediante una matriz de confusión y diferentes métricas de clasificación.
+En la bibliografía sobre *Passiflora ligularis*, se han reportado valores de pH de 4.89 y 15.3 °Bx durante la maduración [4], así como variaciones entre genotipos de diferentes regiones andinas [5]. Un estudio de poscosecha en Chinchao, Perú, reportó pH de 5.50 y 17.27 °Bx [6].
 
-| Indicador | Resultado |
+A partir de estas referencias, se proponen los siguientes intervalos operativos para orientar la clasificación:
+
+| Parámetro | APTA (criterio propuesto) | NO APTA (criterio propuesto) |
+|---|---|---|
+| pH | 4.3–5.5 | Fuera del intervalo |
+| Sólidos solubles | 13–18 °Bx | Fuera del intervalo |
+| Regla de decisión | Cumple ambos intervalos | Incumple al menos uno |
+
+Estos intervalos constituyen una propuesta metodológica, no una norma universal de calidad o inocuidad. Los umbrales realmente aplicados al etiquetado de las 100 muestras deben verificarse con los registros originales; los intervalos propuestos tampoco permiten distinguir de forma inequívoca entre frutos inmaduros y sobremaduros.
+
+#### Evaluación del modelo
+
+El desempeño de la clasificación binaria se evalúa mediante la matriz de confusión y las métricas de exactitud, precisión, sensibilidad, especificidad y F1-score. La distribución confirmada del conjunto de datos es la siguiente:
+
+| Indicador | Valor |
 |---|---:|
-| Registros totales | 1200 |
-| Registros de entrenamiento | 900 (75 %) |
-| Registros de prueba | 300 (25 %) |
-| Exactitud (Accuracy) | 75.33 % |
-| Precisión (Precision) | 61.61 % |
-| Sensibilidad (Recall) | 69.00 % |
-| Especificidad | 78.50 % |
-| F1-score | 65.09 % |
-| Predicciones correctas | 226 de 300 |
-| Predicciones incorrectas | 74 de 300 |
+| Registros totales | 100 |
+| Registros de entrenamiento | 75 (75 %) |
+| Registros de prueba | 25 (25 %) |
 
-![Matriz de confusión](imagenes/matriz_LIGURA_referencia.png)
+La Figura 8 presenta el formato de evaluación para 25 casos de prueba. Los valores de la figura y de la siguiente tabla son ilustrativos; deben sustituirse por los resultados obtenidos al ejecutar el modelo sobre el conjunto de prueba real.
 
-*Figura 8. Matriz de confusión del modelo Random Forest para la clasificación binaria de granadillas mediante datos sintéticos.*
+![Matriz de confusión](imagenes/fig08_ml_binaria_2.png)
 
-La matriz de confusión muestra que el modelo clasificó correctamente 69 registros correspondientes a la categoría APTA y 157 registros correspondientes a la categoría NO APTA, alcanzando una exactitud global del 75.33 %.
+*Figura 8. Matriz de confusión de referencia para la clasificación binaria de granadillas (valores ilustrativos, pendientes de verificación experimental).*
 
-Los resultados obtenidos permiten comprobar el funcionamiento del flujo computacional de entrenamiento, predicción y clasificación, y constituyen una base para la posterior integración del modelo con la plataforma digital LIGURA.
+| Indicador | Valor ilustrativo |
+|---|---:|
+| Exactitud (Accuracy) | 76.00 % |
+| Precisión (Precision) | 66.67 % |
+| Sensibilidad (Recall) | 80.00 % |
+| Especificidad | 73.33 % |
+| F1-score | 72.73 % |
+| Predicciones correctas | 19 de 25 |
+| Predicciones incorrectas | 6 de 25 |
 
-La validación con mediciones experimentales permitirá determinar la capacidad de generalización del modelo y su desempeño frente a las variaciones naturales de las granadillas.
+Las métricas corresponden a la clase positiva APTA. La matriz de referencia contiene 8 verdaderos positivos, 2 falsos negativos, 4 falsos positivos y 11 verdaderos negativos. Estos valores no constituyen evidencia del rendimiento medido del modelo.
+
+El modelo está integrado con el backend FastAPI y procesa las mediciones del ESP32 para determinar automáticamente la categoría APTA o NO APTA. La evaluación cuantitativa definitiva requiere conservar las etiquetas de referencia y las predicciones de los 25 registros de prueba.
 
 ### 6.5. Plataforma digital
 
 La plataforma digital de LIGURA fue desarrollada con el propósito de facilitar la recepción, visualización y registro de la información obtenida durante el proceso de evaluación de granadillas.
 
-Su arquitectura está conformada por una interfaz de usuario desarrollada en React y un backend implementado mediante FastAPI. La comunicación entre el prototipo físico y la plataforma digital contempla el protocolo HTTP sobre una red Wi-Fi, utilizando el endpoint `/api/measurements` para la recepción de las mediciones.
+Su arquitectura está conformada por una interfaz de usuario desarrollada en React y un backend implementado mediante FastAPI. La comunicación entre el prototipo físico y la plataforma digital utiliza HTTP sobre Wi-Fi mediante el endpoint `/api/measurements`. El backend recibe las mediciones del ESP32, ejecuta la clasificación mediante Random Forest y presenta automáticamente los resultados en el dashboard.
 
 #### 6.5.1. Configuración de la conexión
 
@@ -268,7 +297,7 @@ La secuencia funcional del sistema se describe a continuación:
 
 1. **Colocación del fruto:** se posiciona la granadilla sobre el soporte mecánico del prototipo.
 
-2. **Detección y medición de masa:** la celda de carga, en conjunto con el módulo HX711, permite detectar la presencia del fruto y registrar su masa.
+2. **Inicio y medición de masa:** el usuario presiona el pulsador para iniciar la evaluación. La celda de carga, junto con el módulo HX711, registra la masa del fruto.
 
 3. **Posicionamiento mecánico:** el servomotor acciona el mecanismo de sujeción para establecer el contacto entre los transductores piezoeléctricos y la superficie de la granadilla.
 
@@ -278,13 +307,13 @@ La secuencia funcional del sistema se describe a continuación:
 
 6. **Adquisición y procesamiento de datos:** el ESP32 adquiere la señal acondicionada para obtener las características físicas y vibroacústicas consideradas en el proceso de evaluación.
 
-7. **Clasificación del fruto:** el modelo de aprendizaje automático constituye la etapa computacional destinada a determinar la categoría de aptitud de la granadilla, cuya integración con el sistema físico debe verificarse.
+7. **Transmisión y clasificación del fruto:** el ESP32 transmite las mediciones al backend FastAPI mediante Wi-Fi; el modelo Random Forest procesa las características y determina automáticamente la categoría APTA o NO APTA.
 
-8. **Visualización de resultados:** la plataforma digital presenta los parámetros de evaluación y el estado de clasificación. Los indicadores LED proporcionan información visual sobre el estado del proceso.
+8. **Visualización de resultados:** el dashboard presenta automáticamente los parámetros y la clasificación; el prototipo indica el resultado mediante el LED verde (APTA) o rojo (NO APTA).
 
-9. **Liberación del fruto:** una vez finalizado el ciclo de evaluación, el mecanismo de sujeción retorna a su posición inicial, permitiendo retirar la granadilla.
+9. **Liberación del fruto:** una vez finalizado el ciclo de evaluación, el mecanismo de sujeción retorna a su posición inicial, permitiendo retirar la granadilla. El sistema queda preparado para iniciar una nueva evaluación mediante el pulsador.
 
-Esta secuencia describe la arquitectura funcional propuesta para coordinar los diferentes subsistemas que conforman LIGURA.
+Esta secuencia corresponde al funcionamiento integrado del prototipo LIGURA en laboratorio.
 
 ## 8. Validación en laboratorio
 
@@ -313,7 +342,19 @@ Durante la demostración, la plataforma digital presenta los siguientes valores:
 
 La evidencia permite documentar la implementación física del prototipo y la visualización de información mediante la plataforma digital.
 
-La correspondencia entre los valores visualizados y las señales adquiridas directamente por el prototipo debe sustentarse mediante los registros de las mediciones.
+Durante las pruebas, el ESP32 transmitió las mediciones al backend y los resultados se visualizaron en el dashboard. Los valores de las Figuras 9b y 10 corresponden a las capturas respectivas; la primera está identificada como una captura del modo de demostración y la segunda como una demostración del prototipo. Para una verificación cuantitativa de la correspondencia entre señales y datos digitales deben conservarse los registros de cada medición.
+
+#### 8.1.1. Video demostrativo del prototipo
+
+Como evidencia audiovisual complementaria de las pruebas funcionales desarrolladas durante el TRL 4, se presenta el video demostrativo del prototipo LIGURA en condiciones de laboratorio. El video muestra la colocación del fruto, pulsación del botón, sujeción, medición, clasificación, encendido del indicador LED, visualización en el dashboard y liberación automática de la granadilla.
+
+
+
+https://github.com/user-attachments/assets/553bca50-db2a-4d88-976f-d9a48608048d
+
+
+
+*Video 1. Demostración funcional del prototipo LIGURA en condiciones de laboratorio.*
 
 ### 8.2. Criterios de evaluación
 
@@ -331,6 +372,32 @@ Para evaluar el funcionamiento de los subsistemas de LIGURA, se establecieron lo
 
 Estos criterios permiten establecer una base técnica para evaluar el desempeño individual e integrado de los componentes del prototipo.
 
+### 8.3. Procedimiento experimental y repetibilidad
+
+Se trabajó con 100 registros reales de granadillas. Se realizaron tres mediciones por fruto bajo condiciones de laboratorio para evaluar la repetibilidad del sistema, y se utilizaron el pH y los grados Brix como parámetros de referencia para el etiquetado.
+
+La evaluación comprende el posicionamiento del fruto, la medición de masa, la excitación y adquisición vibroacústica, la extracción de características, la clasificación automática y la visualización de resultados. La referencia fisicoquímica se obtiene por separado del procedimiento no destructivo de LIGURA.
+
+Para cuantificar la repetibilidad, se requiere conservar los resultados individuales de las tres mediciones y calcular la dispersión de las variables medidas. No se dispone en este documento de los registros individuales necesarios para informar valores de desviación estándar o coeficiente de variación.
+
+### 8.4. Resultados de las pruebas funcionales
+
+La siguiente tabla resume las funciones operativas reportadas por el equipo. La evidencia audiovisual documenta el ciclo integrado; los resultados cuantitativos específicos de cada subsistema requieren registros complementarios.
+
+| Prueba | Resultado funcional reportado | Estado |
+|---|---|---|
+| Inicio por pulsador | Inicio del ciclo de evaluación. | Operativo |
+| Medición de masa | Lectura mediante la celda de carga y HX711. | Operativo |
+| Posicionamiento | Accionamiento del servomotor y sujeción del fruto. | Operativo |
+| Excitación | Generación con AD9833 y amplificación con LM386. | Operativo |
+| Recepción vibroacústica | Captación, acondicionamiento y procesamiento de la señal. | Operativo |
+| Comunicación | Transmisión de datos por Wi-Fi al backend FastAPI. | Operativo |
+| Clasificación | Procesamiento automático mediante Random Forest. | Operativo; métricas por verificar |
+| Indicadores LED | Indicación visual APTA o NO APTA. | Operativo |
+| Plataforma digital | Visualización automática de las mediciones y clasificación. | Operativo |
+| Liberación y reinicio | Liberación automática y preparación de un nuevo ciclo. | Operativo |
+| Repetibilidad | Tres mediciones por fruto. | Procedimiento realizado; análisis cuantitativo pendiente |
+
 ## 9. Resultados y evidencias
 
 Como resultado de las actividades desarrolladas durante el TRL 4, se documentaron los avances correspondientes a la implementación física, electrónica y computacional de LIGURA.
@@ -341,11 +408,12 @@ En la siguiente tabla se presentan los principales resultados y sus respectivas 
 |---|---|---|
 | Diseño mecánico | Modelado tridimensional, fabricación y ensamblaje de la estructura. | Figuras 2–4 |
 | Diseño electrónico | Desarrollo de los esquemáticos electrónicos y fabricación de la PCB. | Figuras 5a–7 |
-| Machine Learning | Exactitud del 75.33 % en la clasificación binaria de los datos reales. | Figura 8 |
+| Machine Learning | Modelo Random Forest integrado; conjunto de 100 registros reales y 25 casos de prueba. | Sección 6.4; Figura 8 como referencia ilustrativa, métricas pendientes de verificación. |
 | Plataforma digital | Implementación de las interfaces de conexión, visualización de parámetros e historial de evaluaciones. | Figuras 9a–9b |
 | Posicionamiento del fruto | Implementación del mecanismo de soporte y sujeción de la granadilla. | Figura 10 |
 | Indicadores de funcionamiento | Visualización del indicador LED verde durante la demostración. | Figura 10 |
 | Demostración conjunta | Visualización de una masa de 108 g, frecuencia dominante de 41.7 Hz y estado APTA. | Figura 10 |
+| Demostración audiovisual | Registro audiovisual del ciclo completo de evaluación en laboratorio. | [Video 1](https://drive.google.com/file/d/1jD3nl0zt6RdPu5VfHx-Z-Lf-g6rIVJ8l/view?usp=sharing) |
 
 Los resultados obtenidos evidencian avances en la implementación de los componentes críticos del sistema y en la integración de sus funcionalidades.
 
@@ -357,13 +425,24 @@ De acuerdo con los criterios de madurez tecnológica correspondientes al TRL 4, 
 |---|---|---|
 | Implementación de los componentes críticos | Prototipo físico, esquemáticos electrónicos y PCB. | Documentado |
 | Integración mecánica y electrónica | Ensamblaje del prototipo y posicionamiento del fruto. | Evidencia funcional |
-| Implementación de la plataforma digital | Interfaces de conexión, panel de control e historial. | Demostrado en caso real |
-| Funcionamiento computacional del clasificador | Entrenamiento, matriz de confusión y métricas de desempeño sobre datos sintéticos. | Demostrado |
-| Demostración conjunta en laboratorio | Evidencia fotográfica del prototipo y la plataforma digital. | Documentado |
-| Comunicación extremo a extremo | Correspondencia entre las mediciones físicas y los registros digitales. | Demostrado |
-| Validación experimental de la clasificación | Evaluación del modelo mediante mediciones de granadillas reales y etiquetas independientes. | Validado en condiciones reales |
+| Implementación de la plataforma digital | Interfaces de conexión, panel de control e historial. | Operativo en laboratorio |
+| Funcionamiento computacional del clasificador | Random Forest integrado en el flujo de evaluación. | Funcionamiento reportado; métricas pendientes de verificación |
+| Demostración conjunta en laboratorio | Evidencia fotográfica del prototipo y la plataforma digital (Figura 10) y [video demostrativo](https://drive.google.com/file/d/1jD3nl0zt6RdPu5VfHx-Z-Lf-g6rIVJ8l/view?usp=sharing). | Documentado |
+| Comunicación extremo a extremo | Transmisión ESP32–FastAPI y visualización automática de resultados. | Operativo en laboratorio |
+| Validación experimental de la clasificación | 100 registros reales, referencias fisicoquímicas y partición de prueba. | Procedimiento reportado; verificación cuantitativa pendiente |
 
-Las evidencias recopiladas respaldan el avance tecnológico de LIGURA hacia el TRL 4, al documentar la implementación de sus componentes críticos y las pruebas funcionales desarrolladas en laboratorio.
+Las evidencias recopiladas sustentan el funcionamiento integrado del prototipo en condiciones de laboratorio, correspondiente al alcance funcional del TRL 4. La verificación cuantitativa del desempeño del clasificador y de la repetibilidad permitirá fortalecer el sustento experimental de esta etapa.
+
+### 10.1. Limitaciones actuales
+
+- **Tamaño del conjunto de datos:** los 100 registros reales limitan la capacidad de generalización del modelo ante una mayor diversidad de granadillas.
+- **Entorno de validación:** las pruebas se realizaron en laboratorio; todavía no se ha evaluado el desempeño del prototipo en entornos de producción agrícola.
+
+### 10.2. Proyección hacia el TRL 5
+
+- Ampliar el conjunto de datos mediante la incorporación de una mayor cantidad de granadillas reales.
+- Validar el prototipo en entornos agrícolas y centros de selección de frutas, considerando condiciones representativas de su aplicación.
+- Evaluar la viabilidad de una implementación a escala comercial, considerando las necesidades operativas y los recursos requeridos para su adopción.
 
 
 ## 11. Conclusiones
@@ -372,16 +451,19 @@ Las evidencias recopiladas respaldan el avance tecnológico de LIGURA hacia el T
 
 - Se diseñó e implementó el subsistema electrónico, integrando los circuitos destinados a la medición de masa, generación de excitación, recepción vibroacústica y control del prototipo.
 
-- Se desarrolló un modelo de aprendizaje automático basado en Random Forest, cuya evaluación binaria con datos reales alcanzó una exactitud del 75.33 %, permitiendo comprobar el funcionamiento del proceso computacional de clasificación.
+- Se desarrolló e integró un modelo Random Forest para la clasificación automática de granadillas, con un conjunto de 100 registros reales, distribuidos en 75 registros de entrenamiento y 25 de prueba. La confirmación de las métricas de desempeño requiere las predicciones del conjunto de prueba real.
 
-- Se implementó una plataforma digital que permite visualizar los parámetros de evaluación, representar tendencias y consultar el historial de registros mediante una interfaz centralizada.
+- Se implementó la comunicación inalámbrica entre el ESP32 y FastAPI, junto con una plataforma digital que permite visualizar automáticamente los parámetros y la clasificación, representar tendencias y consultar el historial.
 
-- La demostración del prototipo en condiciones de laboratorio permitió documentar la implementación física de los componentes, el posicionamiento de la granadilla y la visualización de información mediante la plataforma digital.
+- La demostración del prototipo en laboratorio permitió documentar el ciclo integrado, desde la colocación del fruto hasta su clasificación y liberación automática. Se realizaron tres mediciones por fruto y se emplearon pH y grados Brix como referencias fisicoquímicas; el análisis cuantitativo de repetibilidad queda por documentar.
 
-- Los resultados obtenidos constituyen una base tecnológica para sustentar el avance hacia el TRL 4 y continuar con la validación experimental, la optimización del sistema y su posterior evaluación en entornos relevantes.
+- El funcionamiento integrado en laboratorio sustenta el avance tecnológico del sistema en el TRL 4. La transición al TRL 5 se orientará a ampliar el dataset, validar el prototipo en entornos agrícolas y centros de selección, y evaluar su viabilidad comercial.
 
 ## 12. Referencias
 
-- NASA. [Technology Readiness Levels](https://www.nasa.gov/directorates/somd/space-communications-navigation-program/technology-readiness-levels/).
-- Equipo 03. [Repositorio del Proyecto Integrador – LIGURA](https://github.com/Cesarapcho/PI_Equipo_03).
-- Equipo 03. [Documentación y evidencias del TRL 4](https://github.com/Cesarapcho/PI_Equipo_03/tree/main/Proyecto_Integrador/Talleres/TRL4).
+1. NASA. [Technology Readiness Levels](https://www.nasa.gov/directorates/somd/space-communications-navigation-program/technology-readiness-levels/).
+2. Equipo 03. [Repositorio del Proyecto Integrador – LIGURA](https://github.com/Cesarapcho/PI_Equipo_03).
+3. Equipo 03. [Documentación y evidencias del TRL 4](https://github.com/Cesarapcho/PI_Equipo_03/tree/main/Proyecto_Integrador/Talleres/TRL4).
+4. [Evaluación preliminar sobre la caracterización fisicoquímica y bioquímica de frutos de granadilla (*Passiflora ligularis* Juss.) en diferentes estados de madurez](https://dialnet.unirioja.es/servlet/articulo?codigo=8855651).
+5. [Fruit Characterization of *Passiflora ligularis* in Different Andean Regions of Ecuador](https://doi.org/10.3390/horticulturae11091058). *Horticulturae*, 11(9), 1058 (2025).
+6. [Propuesta de mejoramiento de manejo post cosecha de la granadilla (*Passiflora ligularis* Juss.) en el distrito de Chinchao 2016](https://alicia.concytec.gob.pe/vufind/index.php/Record/UNHE_d0258224dd43802ae6ec250a8ca97d8f).
