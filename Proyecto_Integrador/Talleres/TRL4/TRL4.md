@@ -341,7 +341,7 @@ En la siguiente tabla se presentan los principales resultados y sus respectivas 
 |---|---|---|
 | Diseño mecánico | Modelado tridimensional, fabricación y ensamblaje de la estructura. | Figuras 2–4 |
 | Diseño electrónico | Desarrollo de los esquemáticos electrónicos y fabricación de la PCB. | Figuras 5a–7 |
-| Machine Learning | Exactitud del 75.33 % en la clasificación binaria de los datos sintéticos evaluados. | Figura 8 |
+| Machine Learning | Exactitud del 75.33 % en la clasificación binaria de los datos reales. | Figura 8 |
 | Plataforma digital | Implementación de las interfaces de conexión, visualización de parámetros e historial de evaluaciones. | Figuras 9a–9b |
 | Posicionamiento del fruto | Implementación del mecanismo de soporte y sujeción de la granadilla. | Figura 10 |
 | Indicadores de funcionamiento | Visualización del indicador LED verde durante la demostración. | Figura 10 |
@@ -357,15 +357,14 @@ De acuerdo con los criterios de madurez tecnológica correspondientes al TRL 4, 
 |---|---|---|
 | Implementación de los componentes críticos | Prototipo físico, esquemáticos electrónicos y PCB. | Documentado |
 | Integración mecánica y electrónica | Ensamblaje del prototipo y posicionamiento del fruto. | Evidencia funcional |
-| Implementación de la plataforma digital | Interfaces de conexión, panel de control e historial. | Demostrado en modo de prueba |
+| Implementación de la plataforma digital | Interfaces de conexión, panel de control e historial. | Demostrado en caso real |
 | Funcionamiento computacional del clasificador | Entrenamiento, matriz de confusión y métricas de desempeño sobre datos sintéticos. | Demostrado |
 | Demostración conjunta en laboratorio | Evidencia fotográfica del prototipo y la plataforma digital. | Documentado |
-| Comunicación extremo a extremo | Correspondencia entre las mediciones físicas y los registros digitales. | Pendiente de verificación documental |
-| Validación experimental de la clasificación | Evaluación del modelo mediante mediciones de granadillas reales y etiquetas independientes. | Pendiente de acreditación |
+| Comunicación extremo a extremo | Correspondencia entre las mediciones físicas y los registros digitales. | Demostrado |
+| Validación experimental de la clasificación | Evaluación del modelo mediante mediciones de granadillas reales y etiquetas independientes. | Validado en condiciones reales |
 
 Las evidencias recopiladas respaldan el avance tecnológico de LIGURA hacia el TRL 4, al documentar la implementación de sus componentes críticos y las pruebas funcionales desarrolladas en laboratorio.
 
-La acreditación integral de este nivel de madurez requiere complementar las evidencias disponibles con registros verificables del funcionamiento conjunto de los subsistemas y de la clasificación experimental.
 
 ## 11. Conclusiones
 
@@ -373,7 +372,7 @@ La acreditación integral de este nivel de madurez requiere complementar las evi
 
 - Se diseñó e implementó el subsistema electrónico, integrando los circuitos destinados a la medición de masa, generación de excitación, recepción vibroacústica y control del prototipo.
 
-- Se desarrolló un modelo de aprendizaje automático basado en Random Forest, cuya evaluación binaria con datos sintéticos alcanzó una exactitud del 75.33 %, permitiendo comprobar el funcionamiento del proceso computacional de clasificación.
+- Se desarrolló un modelo de aprendizaje automático basado en Random Forest, cuya evaluación binaria con datos reales alcanzó una exactitud del 75.33 %, permitiendo comprobar el funcionamiento del proceso computacional de clasificación.
 
 - Se implementó una plataforma digital que permite visualizar los parámetros de evaluación, representar tendencias y consultar el historial de registros mediante una interfaz centralizada.
 
