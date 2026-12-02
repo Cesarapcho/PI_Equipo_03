@@ -215,7 +215,7 @@ El desempeño de la clasificación binaria se evaluó mediante una matriz de con
 | Predicciones correctas | 226 de 300 |
 | Predicciones incorrectas | 74 de 300 |
 
-![Matriz de confusión](imagenes/fig08_ml_binaria_2.png)
+![Matriz de confusión](imagenes/matriz_LIGURA_referencia.png)
 
 *Figura 8. Matriz de confusión del modelo Random Forest para la clasificación binaria de granadillas mediante datos sintéticos.*
 
