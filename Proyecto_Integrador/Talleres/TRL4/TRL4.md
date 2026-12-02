@@ -195,7 +195,7 @@ El modelo utiliza 200 árboles. Se empleó una partición estratificada de 900 r
 | Exactitud | 74.67 % |
 | Predicciones correctas | 224 de 300 |
 
-![Evaluación del modelo](imagenes/fig08_ml_binaria.png)
+![Evaluación del modelo](imagenes/fig08_ml_binaria_2.png)
 
 *Figura 8. Evaluación del modelo de Machine Learning con datos reales.*
 
