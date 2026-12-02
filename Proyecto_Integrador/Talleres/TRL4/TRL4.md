@@ -18,16 +18,21 @@ Según la escala de madurez tecnológica de la NASA, el TRL 4 corresponde a la v
 
 ### 3.1. Objetivo general
 
-Integrar los subsistemas mecánico, electrónico y computacional de LIGURA y evaluar su funcionamiento en laboratorio.
+Integrar y evaluar los subsistemas mecánico, electrónico y computacional de LIGURA en condiciones controladas de laboratorio, con la finalidad de comprobar su funcionamiento conjunto como sistema de evaluación y clasificación no destructiva de granadillas mediante análisis vibroacústico.
 
 ### 3.2. Objetivos específicos
 
-- Implementar la estructura de soporte y posicionamiento de la granadilla.
-- Integrar los circuitos de pesaje, excitación y recepción vibroacústica.
-- Implementar el control de sensores, actuadores e indicadores mediante el ESP32.
-- Evaluar un modelo de aprendizaje automático mediante datos reales.
-- Implementar una plataforma digital para visualizar y registrar las evaluaciones.
-- Documentar las evidencias.
+- Implementar la estructura mecánica del prototipo, favoreciendo la estabilidad y el adecuado posicionamiento de la granadilla durante el proceso de evaluación.
+
+- Integrar los circuitos electrónicos destinados a la medición de masa, la generación de señales de excitación y la adquisición de la respuesta vibroacústica del fruto.
+
+- Desarrollar e implementar el firmware del ESP32 para gestionar la adquisición de datos, el accionamiento del mecanismo de posicionamiento y el control de los indicadores de estado.
+
+- Evaluar el desempeño de un modelo de aprendizaje automático para la clasificación de granadillas a partir de datos experimentales y características vibroacústicas.
+
+- Implementar una plataforma digital que permita la recepción, visualización y almacenamiento de los resultados obtenidos durante el proceso de evaluación.
+
+- Evaluar el funcionamiento integrado del prototipo en condiciones de laboratorio y documentar las evidencias técnicas y experimentales que permitan sustentar el nivel de madurez tecnológica TRL 4.
 
 ## 4. Antecedentes del TRL 3
 
