@@ -7,6 +7,10 @@ En el siguiente video presentamos Ligura, nuestra propuesta de valor, el problem
 
 ## Video del Elevator Pitch
 
-https://github.com/user-attachments/assets/1e62df9c-d12d-4d24-9d93-b495165536c0
+
+
+https://github.com/user-attachments/assets/047e19ef-ac94-4760-ac94-94673f58df8d
+
+
 
 
