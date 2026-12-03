@@ -1,15 +1,53 @@
-# Documentación técnica y registro de invención
 
-### 1. Molde para redacción de Documento Técnico
+<div align="center">
 
-Plantilla de referencia para la elaboración y estructuración del documento técnico de la invención.
+# LIGURA
 
-🔗 [Acceder al documento técnico](https://docs.google.com/document/d/15qnH77sglWivAcmTI4yP_ptrW_8K3FN6/edit?usp=sharing)
+### Documentación técnica y registro de invención
 
-### 2. OPI - Formulario Invención v4.0
+**Proyecto Integrador | Equipo 03 | 2026**
 
-Formulario destinado al registro y presentación de la información relacionada con la invención.
-
-🔗 [Acceder al formulario de invención](https://docs.google.com/document/d/1If-BcOoN-Nz_x1tM-j1yVlseoeCHO-Ea/edit?usp=sharing)
+</div>
 
 ---
+
+## 1. Descripción
+
+En esta sección se reúne la documentación técnica
+y los formularios correspondientes al proceso de
+registro de propiedad intelectual del proyecto Ligura.
+
+## 2. Documentación técnica
+
+| Documento | Descripción | Archivo |
+|---|---|---|
+| Documento técnico | Documentación técnica de la invención. | [Ver documento](./Documento%20Técnico.docx) |
+| Memoria descriptiva | Descripción de la invención y sus características. | [Ver PDF](./Memoria_descriptiva_LIGURA.pdf) |
+| Código fuente | Documentación del código fuente de Ligura. | [Ver PDF](./Codigo_Fuente_LIGURA_HTTP.pdf) |
+| Manual de usuario | Guía de uso y funcionamiento del sistema. | [Ver PDF](./Manual_de_usuario_LIGURA.pdf) |
+
+## 3. Formularios de propiedad intelectual
+
+| Documento | Archivo |
+|---|---|
+| OPI - Formulario de Invención v4.0 | [Ver formulario](./OPI%20-%20Formulario%20Invención%20v4.0%20%286%29.docx) |
+| OPI - Formulario de Software | [Ver formulario](./OPI%20-%20Formulario%20SOFTWARE%20Equipo%2003%20PI.docx) |
+
+## 4. Elevator Pitch
+
+Presentación de la propuesta de valor, la problemática
+identificada y la solución desarrollada por el equipo.
+
+[▶ Ver Elevator Pitch de Ligura](./elevator_pitch.md)
+
+---
+
+[← Volver a entregables](../README.md)
+
+<div align="center">
+
+**LIGURA — Equipo 03**
+
+Proyecto Integrador 2026
+
+</div>
