@@ -41,7 +41,7 @@ identificada y la solución desarrollada por el equipo.
 | Documento | Descripción | Archivo |
 |---|---|---|
 | Elevator Pitch | Presentación de la propuesta del proyecto Ligura. | [Ver Elevator Pitch](./elevator_pitch.md) |
-| Guion del Elevator Pitch | Guion de apoyo para la exposición oral del proyecto. | [Ver guion (Word)](./guion_elevator_pitch.docx) |
+| Guion del Elevator Pitch | Guion de apoyo para la exposición oral del proyecto. | [Ver PDF](./GUION_ELEVATOR_PITCH.pdf) |
 
 ---
 
