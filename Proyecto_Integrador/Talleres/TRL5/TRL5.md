@@ -163,8 +163,5 @@ Por tanto, la experiencia aporta evidencia de que el prototipo puede operar en u
 
 ## 8. Registro de evidencias
 
-Las fotografías utilizadas en este documento se encuentran en la carpeta `imagenes/` y los archivos de video originales en `videos/`, dentro del directorio TRL5.
+Las fotografías utilizadas en este documento se encuentran en la carpeta `imagenes/`  dentro del directorio TRL5.
 
-Los tres videos de las etapas experimentales se insertan mediante enlaces de archivos adjuntos de GitHub para que se visualicen con el reproductor integrado al abrir este documento en la plataforma.
-
-**Directorio del proyecto:** `Proyecto_Integrador/Talleres/TRL5/`
